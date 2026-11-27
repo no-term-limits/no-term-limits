@@ -1,0 +1,13 @@
+[package]
+name = "zellij-user-status"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+zellij-tile = "=0.44.0"
+
+[profile.release]
+lto = true
+opt-level = "s"
+strip = true

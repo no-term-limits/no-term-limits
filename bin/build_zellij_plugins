@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+
+function error_handler() {
+  echo >&2 "Exited with BAD EXIT CODE '${3}' in file '${1}' at line ${2}."
+  exit "$3"
+}
+trap 'error_handler "${BASH_SOURCE[0]}" "${LINENO}" "$?"' ERR
+set -o errtrace -o errexit -o nounset -o pipefail
+
+# HELP: rebuild the bundled Zellij plugins (top bar and username footer; requires Rust/rustup)
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+output_dir="$repo_root/dotfiles_no_term_limits/config/zellij/plugins"
+
+rustup target add wasm32-wasip1
+mkdir -p "$output_dir"
+for plugin in top-bar user-status; do
+  plugin_dir="$repo_root/zellij-plugins/$plugin"
+  cargo build --locked --release --target wasm32-wasip1 --manifest-path "$plugin_dir/Cargo.toml"
+  install -m 644 "$plugin_dir/target/wasm32-wasip1/release/zellij-$plugin.wasm" "$output_dir/$plugin.wasm"
+  echo "Built $output_dir/$plugin.wasm"
+done

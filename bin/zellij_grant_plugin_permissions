@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+
+function error_handler() {
+  echo >&2 "Exited with BAD EXIT CODE '${3}' in file '${1}' at line ${2}."
+  exit "$3"
+}
+trap 'error_handler "${BASH_SOURCE[0]}" "${LINENO}" "$?"' ERR
+set -o errtrace -o errexit -o nounset -o pipefail
+
+# HELP: grant the bundled Zellij plugins their permissions (rcup links the plugins themselves)
+
+# Zellij asks once per plugin path, but the one-row top bar is too small to show
+# its prompt, so record the grants in Zellij's permission cache up front.
+# Zellij keys file: plugins by their expanded path, without the file: prefix.
+plugins_dir="$HOME/.config/zellij/plugins"
+case "$(uname)" in
+Darwin) cache_dir="$HOME/Library/Caches/org.Zellij-Contributors.Zellij" ;;
+*) cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/zellij" ;;
+esac
+permissions="$cache_dir/permissions.kdl"
+
+function grant() {
+  local plugin="$plugins_dir/$1"
+  shift
+  if grep -qF "\"$plugin\"" "$permissions" 2>/dev/null; then
+    return
+  fi
+  mkdir -p "$cache_dir"
+  {
+    echo "\"$plugin\" {"
+    printf '    %s\n' "$@"
+    echo "}"
+  } >>"$permissions"
+  echo "Granted $* to $plugin"
+}
+
+grant top-bar.wasm ReadApplicationState ChangeApplicationState RunCommands
+grant user-status.wasm RunCommands

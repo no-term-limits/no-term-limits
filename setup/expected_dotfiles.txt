@@ -15,3 +15,5 @@
 
 .zsh/zsh-autosuggestions:$NO_TERM_LIMITS_PROJECTS_DIR/github/zsh-users/zsh-autosuggestions
 .vim/after/plugin/disable_mouse.vim:$NO_TERM_LIMITS_DIRECTORY/dotfiles_no_term_limits/vim/after/plugin/disable_mouse.vim
+.config/zellij/plugins/top-bar.wasm:$NO_TERM_LIMITS_DIRECTORY/dotfiles_no_term_limits/config/zellij/plugins/top-bar.wasm
+.config/zellij/plugins/user-status.wasm:$NO_TERM_LIMITS_DIRECTORY/dotfiles_no_term_limits/config/zellij/plugins/user-status.wasm

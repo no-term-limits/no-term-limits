@@ -31,6 +31,11 @@ This command relies on the commands having a line starting with `# HELP:`. This
 line contains the contents that will be printed by ntlhelp when a command is
 found.
 
+## Zellij
+
+`z` starts or attaches to the shared `pair` session. Bundled top bar and username
+footer plugins live in [zellij-plugins](zellij-plugins/README.md).
+
 ## TMUX
 
 Based on https://github.com/gpakosz/.tmux

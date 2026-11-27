@@ -414,6 +414,7 @@ if [[ "$NO_TERM_LIMITS_RUN_RCUP" != "false" ]]; then
     export RCRC="${no_term_limits_directory}/dotfiles_no_term_limits/rcrc"
   fi
   run_timed_step "run rcup" run_rcup
+  run_timed_step "grant zellij plugin permissions" "${no_term_limits_directory}/bin/zellij_grant_plugin_permissions"
 fi
 
 if [[ "${NO_TERM_LIMITS_INSTALL_NVIM_PLUGINS:-true}" != "false" ]]; then
