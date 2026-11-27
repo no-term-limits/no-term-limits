@@ -11,13 +11,15 @@ if [[ -d "${NO_TERM_LIMITS_PROJECTS_DIR}/github/kube-ps1" ]]; then
 fi
 
 if [[ -d "$HOME/.opencode/bin" ]]; then
-  export PATH=/Users/kevin/.opencode/bin:$PATH
+  export PATH="$HOME/.opencode/bin:$PATH"
 fi
 
 # checking for profile shell will catch the case where this file is sourced from a bash script
 # so we don't then do crazy things like source powerlevel10k in bash
 if test -n "$ZSH_VERSION"; then
   NO_TERM_LIMITS_SHELL_FROM_SHELL_VERSION=zsh
+  # Drop duplicate PATH entries, such as from nested shells re-running this file.
+  typeset -U path PATH
 elif test -n "$BASH_VERSION"; then
   NO_TERM_LIMITS_SHELL_FROM_SHELL_VERSION=bash
 else

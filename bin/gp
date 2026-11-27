@@ -15,5 +15,5 @@ if ! grep -qE "^\-\-" <<<"${1:-}" && [[ -n "${1:-}" ]]; then
 fi
 git_remote="$(git_remote "${remote:-}")"
 branch_name=$(git_branch)
-git branch --set-upstream-to="${git_remote}/$branch_name" "$branch_name"
+git branch -q --set-upstream-to="${git_remote}/$branch_name" "$branch_name"
 git pull "${@}"

@@ -12,7 +12,6 @@ trap 'error_handler ${LINENO} $?' ERR
 set -o errexit
 set -o errtrace
 set -o pipefail
-set -x
 
 if [ ! -d "$HOME/.bin/" ]; then
   mkdir "$HOME/.bin"
@@ -287,11 +286,13 @@ function install_kubectl() {
     desired_kubectl_version=$(curl -fsSL --retry 3 https://dl.k8s.io/release/stable.txt)
   fi
 
+  # Check the copy this installs, not whichever kubectl is first on PATH.
+  local kubectl=/usr/local/bin/kubectl
   local current_version=''
-  if command -v kubectl >/dev/null; then
-    current_version=$(kubectl version --client --output=json 2>/dev/null | jq -r '.clientVersion.gitVersion // empty' || true)
+  if [[ -x "$kubectl" ]]; then
+    current_version=$("$kubectl" version --client --output=json 2>/dev/null | jq -r '.clientVersion.gitVersion // empty' || true)
     if [[ -z "$current_version" ]]; then
-      current_version=$(kubectl version --client 2>/dev/null | sed -nE 's/^Client Version:[[:space:]]+(v[^[:space:]]+).*/\1/p' || true)
+      current_version=$("$kubectl" version --client 2>/dev/null | sed -nE 's/^Client Version:[[:space:]]+(v[^[:space:]]+).*/\1/p' || true)
     fi
   fi
 
@@ -321,8 +322,11 @@ function install_kubectl() {
     curl -fsSL --retry 3 \
       "https://dl.k8s.io/release/${desired_kubectl_version}/bin/${os_type}/${architecture}/kubectl" \
       -o "$kubectl_download"
-    sudo install -m 0755 "$kubectl_download" /usr/local/bin/kubectl
+    sudo install -m 0755 "$kubectl_download" "$kubectl"
     rm -f "$kubectl_download"
+  fi
+  if [[ "$(command -v kubectl)" != "$kubectl" ]]; then
+    echo >&2 "WARNING: $(command -v kubectl) comes before $kubectl on PATH, so kubectl is not ${desired_kubectl_version} (brew uninstall kubernetes-cli?)"
   fi
 }
 
@@ -378,9 +382,6 @@ if is_mac; then
     brew uninstall --force brew-cask
   fi
 
-  echo "BREW LIST"
-  brew list
-
   #
   # if brew list | grep -Fq git; then
   #   echo "Uninstalling old Homebrew-Cask ..."
@@ -401,7 +402,7 @@ if is_mac; then
   # GitHub's macOS runners include outdated formulae. Upgrading them while
   # Brew Bundle installs missing formulae in parallel can make both processes
   # contend for the same dependency lock (for example, pkg-config/pkgconf).
-  brew bundle --no-upgrade --file=- <<EOF
+  brew bundle --no-upgrade --quiet --file=- <<EOF
 # ctags probably not needed any longer with neovim and lsps, 20240229
 # tap "universal-ctags/universal-ctags"
 

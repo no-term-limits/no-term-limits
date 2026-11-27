@@ -13,5 +13,7 @@ set -o errtrace -o errexit -o nounset -o pipefail
 # symlinks=$(find . -xtype l)
 
 symlinks=$(find . -type l -exec test ! -e {} \; -print)
-echo "$symlinks"
-echo "$symlinks" | xargs rm -rf
+if [[ -n "$symlinks" ]]; then
+  echo "$symlinks"
+  echo "$symlinks" | xargs rm -rf
+fi

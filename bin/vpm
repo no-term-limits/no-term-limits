@@ -81,15 +81,14 @@ command_install() {
     if [ ! -d "$PLUGIN_DIR/$plugin_name" ]; then
       echo "  Cloning $plugin_name..."
       git clone --quiet "https://github.com/$repo" "$PLUGIN_DIR/$plugin_name"
-    else
-      echo "  $plugin_name already exists"
     fi
 
     cd "$PLUGIN_DIR/$plugin_name"
+    local head_before
+    head_before=$(git rev-parse HEAD)
     if [ "$commit" = "latest" ]; then
       echo "    Using latest commit"
     else
-      echo "    Checking out commit: $commit"
       # Only fetch tags if commit looks like a tag (starts with v or contains dots)
       if [[ "$commit" =~ ^v[0-9] ]] || [[ "$commit" =~ \. ]]; then
         git fetch --tags --quiet 2>/dev/null || true
@@ -97,6 +96,9 @@ command_install() {
       else
         # Just checkout the commit hash directly
         git checkout --quiet "$commit" 2>/dev/null
+      fi
+      if [ "$(git rev-parse HEAD)" != "$head_before" ]; then
+        echo "  $plugin_name: checked out $commit"
       fi
     fi
 
@@ -140,7 +142,7 @@ command_install() {
       nvim --headless "+lua $parser_check_lua" +qall >/dev/null 2>&1 || true
       parser_check=$(cat "$parser_status_file" 2>/dev/null || true)
       if [[ "$parser_check" == "OK" ]]; then
-        echo "✓ Treesitter parsers installed"
+        echo; echo "✓ Treesitter parsers installed"
       else
         local missing_parsers="${parser_check#MISSING:}"
         if [[ "$parser_check" == MISSING:* ]]; then
@@ -150,7 +152,7 @@ command_install() {
             nvim --headless "+lua $parser_check_lua" +qall >/dev/null 2>&1 || true
             parser_recheck=$(cat "$parser_status_file" 2>/dev/null || true)
             if [[ "$parser_recheck" == "OK" ]]; then
-              echo "✓ Treesitter parsers installed"
+              echo; echo "✓ Treesitter parsers installed"
             else
               echo "⚠ Treesitter parser check failed after install: $parser_recheck"
               echo "  Run ':checkhealth nvim-treesitter' inside nvim"

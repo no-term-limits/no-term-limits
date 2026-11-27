@@ -59,7 +59,6 @@ no_term_limits_timing_file="${NO_TERM_LIMITS_TIMING_FILE:-$HOME/no_term_limits.s
 mkdir -p /var/tmp/no_term_limits_setup
 printf 'completed_at_utc\telapsed_seconds\tstep\n' >"$no_term_limits_timing_file"
 
-set -x
 
 if [[ -d "$no_term_limits_directory" ]]; then
   cd "$no_term_limits_directory"
@@ -103,14 +102,6 @@ function set_computer_to_not_sleep() {
       # defaults to 10 (which means minutes, i think)
       sudo pmset displaysleep 0
     fi
-  fi
-}
-
-function check_sudo() {
-  echo "Testing for sudo. This will probably prompt for your computer password."
-  if ! sudo ls >/dev/null 2>&1 ; then
-    >&2 echo "ERROR: sudo failed to run. It may require using a password but we may be non-interactive mode"
-    exit 1
   fi
 }
 
@@ -356,7 +347,6 @@ function set_up_github_repos() {
 }
 
 add_no_term_limits_bin_to_path
-check_sudo
 determine_os
 
 # caffeinate prevents the computer from sleeping while running a command.
@@ -370,7 +360,8 @@ generate_ssh_key_pair_if_needed
 
 set_up_github_repos
 
-if is_mac ; then
+if is_mac && [[ "$(uname -m)" == "x86_64" ]]; then
+  # Intel Homebrew lives in /usr/local; Apple Silicon uses /opt/homebrew.
   # sudo chown -R "$(whoami)" /usr/local/*
   # chmod u+w /usr/local/*
   for dir in bin include lib share var Cellar .git; do
@@ -404,7 +395,7 @@ fi
 
 # Refresh vim-plug when it is already installed.
 if [[ -f "$HOME/.vim/autoload/plug.vim" ]]; then
-  curl -fLo ~/.vim/autoload/plug.vim --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+  curl -fsSLo ~/.vim/autoload/plug.vim --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 fi
 
 if [ ! -d "$HOME/.tmux/plugins/tpm" ]; then
@@ -461,7 +452,6 @@ cleanup
 
 cd "$initial_directory"
 
-set +x
 
 print_timing_summary
 echo 'no-term-limits provision completed successfully ❤️'

@@ -17,7 +17,7 @@ wemux_base_installation_directory="/usr/local"
 wemux_installation_lib_directory="${wemux_base_installation_directory}/lib"
 
 function install_wemux() {
-  if ! command -v wemux ; then
+  if ! command -v wemux >/dev/null; then
     if [[ ! -d "$wemux_installation_lib_directory" ]]; then
       # not allowed
       # sudo chown "$(whoami)" "$wemux_base_installation_directory"
