@@ -170,10 +170,21 @@ function print_timing_summary() {
   echo "Timing data written to ${no_term_limits_timing_file}"
 }
 
+# Keep an existing mise current: its built-in tool registry goes stale as tools change
+# their release assets (for example, pnpm 12's macOS downloads). self-update picks the
+# newest release at least a day old. A failure (offline, or mise installed by a package
+# manager that disables self-update) must not stop provisioning.
+function update_mise() {
+  if ! mise self-update --yes; then
+    echo >&2 "WARNING: could not update mise; continuing with $(mise --version 2>/dev/null). If a package manager installed it, update it there (for example: brew upgrade mise)."
+  fi
+}
+
 function ensure_mise_installed() {
   export PATH="$HOME/.local/bin:$PATH"
 
   if command -v mise >/dev/null 2>&1; then
+    update_mise
     return
   fi
 
