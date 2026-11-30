@@ -18,6 +18,13 @@ if [[ "${1:-}" == "--trash-old-sessions" ]]; then
   shift
 fi
 
+# Every plugin pane holds ~5 open files, so the default layout's server needs ~200
+# before any new tabs; macOS's default soft limit of 256 then fails with EMFILE
+# (missing permissions, "user: error", and a pty panic). The server inherits this.
+if (($(ulimit -n) < 10240)); then
+  ulimit -n 10240 2>/dev/null || echo >&2 "WARNING: could not raise the open file limit ($(ulimit -n)); zellij may hit EMFILE"
+fi
+
 args=""
 if [[ $# -eq 0 ]]; then
   args=" -l ${HOME}/.config/zellij/layouts/custom_layout.kdl attach --create pair"

@@ -22,7 +22,7 @@ if command -v kube_ps1 >/dev/null 2>&1; then
   kube_ps1
 else
   set +e
-  kns=$(kcurrentnamespace)
+  kns=$(kcurrentnamespace 2>/dev/null)
   exitstatus=$?
   set -e
 
